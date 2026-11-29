@@ -1,5 +1,4 @@
-﻿
-"""Tahap Gold: pembentukan panel provinsi x tahun x indikator."""
+﻿"""Tahap Gold: pembentukan panel provinsi x tahun x indikator."""
 
 from pathlib import Path
 import json
@@ -174,7 +173,52 @@ def _buat_bahan_bakar(silver, dim, mulai, peta_lineage):
 
     return pd.DataFrame(hasil)
 
-import pandas as pd
+
+def _buat_rekonsiliasi(gold):
+    """Bentuk pasangan nasional BPS-WDI dari tabel rekonsiliasi laporan."""
+    sumber = ROOT / "reports" / "tabel_nasional_rekonsiliasi.csv"
+    if not sumber.exists():
+        return pd.DataFrame()
+
+    tabel = pd.read_csv(sumber)
+    pasangan = []
+
+    pola = {
+        "listrik": ("akses_listrik_bps_var87", "akses_listrik_wdi_EG.ELC.ACCS.ZS"),
+        "bahan_bakar_bersih": (
+            "gas_elpiji_bps",
+            "bahan_bakar_bersih_wdi_EG.CFT.ACCS.ZS",
+        ),
+    }
+
+    for nama_indikator, (seri_bps, seri_wdi) in pola.items():
+        bps = tabel[tabel["seri"].eq(seri_bps)].set_index("tahun")["nilai"]
+        wdi = tabel[tabel["seri"].eq(seri_wdi)].set_index("tahun")["nilai"]
+
+        for tahun in sorted(set(bps.index).intersection(wdi.index)):
+            nilai_bps = float(bps.loc[tahun])
+            nilai_wdi = float(wdi.loc[tahun])
+            selisih = nilai_bps - nilai_wdi
+            mutlak = abs(selisih)
+
+            if mutlak <= 5:
+                kategori = "dekat"
+            elif mutlak <= 15:
+                kategori = "sedang"
+            else:
+                kategori = "jauh"
+
+            pasangan.append({
+                "tahun": int(tahun),
+                "indikator": nama_indikator,
+                "nilai_bps": nilai_bps,
+                "nilai_wdi": nilai_wdi,
+                "selisih": selisih,
+                "kategori_selisih": kategori,
+            })
+
+    return pd.DataFrame(pasangan)
+
 
 def jalankan(silver):
     """Bentuk dan simpan panel Gold dari DataFrame Silver."""
@@ -215,8 +259,20 @@ def jalankan(silver):
     if gold.duplicated(kunci).any():
         raise ValueError("Kunci panel Gold tidak unik.")
 
+    # Simpan panel utama
     jalur = GOLD_DIR / "panel.parquet"
     gold.to_parquet(jalur, index=False)
+
+    # Buat dan simpan tabel rekonsiliasi
+    rekonsiliasi = _buat_rekonsiliasi(gold)
+
+    if not rekonsiliasi.empty:
+        jalur_rekonsiliasi = GOLD_DIR / "rekonsiliasi.parquet"
+        rekonsiliasi.to_parquet(jalur_rekonsiliasi, index=False)
+        print(
+            f"Rekonsiliasi: {len(rekonsiliasi):,} pasangan -> "
+            f"{jalur_rekonsiliasi.relative_to(ROOT)}"
+        )
 
     print(
         f"Gold: {len(gold):,} baris -> "
@@ -233,4 +289,4 @@ def jalankan(silver):
         gold["indikator"].nunique(),
     )
 
-    return {"panel": gold}
+    return {"panel": gold, "rekonsiliasi": rekonsiliasi}
