@@ -1,9 +1,7 @@
-# AI_LOG — <Nama tim>
-
-Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, dan sejenisnya).
-Ringkas dan jujur; transkrip penuh tidak diminta. Yang dinilai bukan "pakai AI atau tidak",
-melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah dari keluarannya.
+# AI_LOG – Kelompok 18
 
 | Tanggal | Siapa (NIM) | Alat | Untuk apa | Apa yang diubah dari keluarannya |
 |---|---|---|---|---|
-| 2026-11-03 | 12345678 | Copilot | kerangka DataLoader | ganti normalisasi, tambah seed worker |
+| 2026-11-21 | 124450066 | ChatGPT | Membantu memahami cara membentuk panel Gold dari data Silver. | Aturan snapshot dan agregasi disesuaikan dengan data yang ada di proyek. |
+| 2026-11-23 | 124450066 | ChatGPT | Membantu mengecek hasil Gold dan tabel rekonsiliasi. | Hasilnya tetap dicek dari DataFrame dan file keluaran. |
+| 2026-11-27 | 124450066 | ChatGPT | Membantu mencari tahu kenapa laporan validasi belum sesuai. | Menjalankan ulang pipeline dan mengecek laporan terbaru hingga 11/11 aturan lolos. |
