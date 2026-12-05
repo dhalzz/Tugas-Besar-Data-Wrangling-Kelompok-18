@@ -67,7 +67,7 @@ Rekonsiliasi tingkat nasional menyandingkan seri utama BPS (menggunakan baris `I
 | Pasangan | Baris berpasangan | Arah selisih | Minimum (periode; BPS vs WDI) | Maksimum (periode; BPS vs WDI) | Rata-rata selisih | Median selisih | Rata-rata \|selisih\| |
 |---|---:|---|---|---|---|---|---|
 | `listrik` | 31 | 31 negatif, 0 positif (`var87` selalu di bawah WDI) | -6,53 poin (1997; 73,77% vs 80,30%) | -0,05 poin (2020; 96,95% vs 97,00%) | -2,97 poin | -2,82 poin | 2,97 poin |
-| `bahan_bakar_bersih` | 16 | 8 negatif, 8 positif | -9,57 poin (2007; 12,43% vs 22,00%) | +5,14 poin (2001; 11,14% vs 6,00%) | -0,77 poin | -0,03 poin | 2,23 poin |
+| `bahan_bakar_bersih` | 16 | 8 negatif, 8 positif | -9,57 poin (2007; 12,43% vs 22,00%) | +5,14 poin (2001; 11,14% vs 6,00%) | -0,77 poin | -0,02 poin | 2,23 poin |
 
 - **Pasangan `listrik`:** Selisih terbesar terjadi pada awal seri (`1997`: -6,53 poin; `1994`: -5,29 poin), kemudian menyempit seiring naiknya elektrifikasi nasional menjadi -2,27 s.d. -1,47 poin pada 2021–2024 (`2021`: -1,94; `2022`: -2,27; `2023`: -1,47; `2024`: -1,66; sejalan dengan catatan `K-035`).
 - **Pasangan `bahan_bakar_bersih`:** Selisih absolut terbesar muncul pada awal seri dan transisi cepat elpiji (`2001`: +5,14 poin; `2007`: -9,57 poin; `2008`: -8,26 poin). Mulai 2009–2021, kedua seri bergerak sangat rapat dengan selisih antara -1,88 poin (`2021`) hingga +1,97 poin (`2009`), dan selisih absolut terkecil 0,23 poin pada 2016 (73,23% vs 73,00%).
@@ -98,7 +98,7 @@ Pipeline dijalankan menggunakan perintah `python pipeline.py` setelah pemeriksaa
 
 Proses reproduksi berhasil menjalankan empat tahap, yaitu ekstraksi, Silver, Gold, dan validasi. Hasilnya menghasilkan 4.830 baris Silver, 4.830 baris Gold panel, 187 baris Gold nasional, dan 60 baris tabel rekonsiliasi. Penyimpanan ke SQLite juga berhasil dilakukan dengan jumlah baris yang sesuai pada setiap tabel.
 
-Tahap validasi pada `reports/validasi.md` menghasilkan **8 dari 8 aturan lolos** (rentang nilai persen 0–100, keunikan kunci Silver, konsistensi satuan, total bahan bakar per provinsi-tahun mendekati 100, pemetaan jenis bahan bakar, kelengkapan kolom wajib Gold, keunikan kunci Gold, serta penanda outlier dan patahan). Waktu eksekusi `python pipeline.py` dari awal berkisar 3,5–5 detik di laptop lokal.
+Tahap validasi pada `reports/validasi.md` menghasilkan **11 dari 11 aturan lolos** (rentang nilai persen Silver 0–100.01, keunikan kunci Silver, konsistensi satuan Silver, pemetaan kategori bahan bakar, total bahan bakar mendekati 100%, keunikan kunci panel Gold, konsistensi satuan Gold, konsistensi nilai dan `status_data` Gold, validitas penanda outlier/patahan/grid Gold, lineage Silver pada nilai Gold, serta kategori selisih pasangan rekonsiliasi). Waktu eksekusi `python pipeline.py` dari awal berkisar 3,5–5 detik di laptop lokal.
 
 ### Perintah reproduksi
 ```bash
@@ -116,7 +116,7 @@ Penyimpanan analitik menggunakan pandas dan Parquet, sedangkan SQLite digunakan 
 | Anggota | NIM | Komponen | Tugas sampingan | Bagian laporan yang ditulis |
 |---|---|---|---|---|
 | Afdhal Rahmad Setiawan | 124450008 | Integrasi, penyimpanan, dan skala (SQLite DDL Silver & Gold, loader SQL, tabel rekonsiliasi) | Koordinator, pengujian pipeline, pemeriksaan jumlah baris SQL dan Parquet | Ringkasan, Data dan Lineage (SQLite), Integrasi dan Rekonsiliasi, Validasi dan Reproduksibilitas |
-| Faizatun Najmi | 124450126 | Transformasi dan panel (panel Gold provinsi × tahun × indikator, agregasi bahan bakar, lineage) | Pengujian pipeline, pemeriksaan keunikan kunci panel, verifikasi hasil Gold | Transformasi dan Panel Gold, Validasi Hasil Gold |
-| Juwita Sari | 124450066 | Profil dan pembersihan (profil anomali, grid wilayah × periode, log keputusan) | Penjaga data / Integrator | Masalah Data dan Penanganannya |
+| Faizatun Najmi | 124450126 | Transformasi dan panel (panel Gold provinsi × tahun × indikator, agregasi bahan bakar, lineage) | Pengujian pipeline, pemeriksaan keunikan kunci panel, pemeriksaan missing data, dan verifikasi hasil Gold | Transformasi dan Panel Gold, Masalah Data dan Penanganannya, Validasi Hasil Gold |
+| Juwita Sari | 124450066 | analisis `var87`, `sdg7_bahan_bakar`, dan indikator WDI, audit anomali, validasi Raw–Silver, serta penanganan missing data | membantu review dan integrasi branch anggota, pengujian pipeline, serta pemeriksaan hasil integrasi Gold dan rekonsiliasi | Profiling, kualitas data, penanganan missing data, validasi, dan integrasi pipeline |
 | Jaya Saputra | 124450094 | Validasi dan dokumentasi (aturan validasi otomatis, data dictionary) | *(Isi tugas sampingan)* | Validasi dan Reproduksibilitas |
 | Aisyah Khairun Nisa | 124450096 | Ekstraksi dan lineage (pembaca format mentah BPS & WDI, Gold nasional) | *(Isi tugas sampingan)* | Data dan Lineage, Integrasi dan Rekonsiliasi (Gold nasional) |
