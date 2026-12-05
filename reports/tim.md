@@ -1,10 +1,10 @@
-# Laporan tim — <Nama tim>, kasus <18> <judul kasus>
+# Laporan tim — Kelompok 18, kasus 18 Akses listrik dan bahan bakar bersih
 
 Satu dokumen bersama, enam bagian. Angka harus dapat ditarik ulang dari `data/silver`, `data/gold`,
 dan `log-keputusan.csv` yang sudah di-*commit*.
 
 ## Ringkasan
-Kasus, seri yang ditangani, dan satu kalimat temuan utama tentang kualitas datanya.
+Kasus 18 membahas akses energi rumah tangga di Indonesia (SDG 7.1.1 dan 7.1.2) menggunakan dua seri utama tingkat provinsi dari BPS (`var87` akses listrik PLN 1993–2025 dan `tabel:sdg7_bahan_bakar` bahan bakar memasak 2001–2021) serta dua seri pembanding nasional dari World Bank WDI (`EG.ELC.ACCS.ZS` dan `EG.CFT.ACCS.ZS`). Temuan utama kualitas data menunjukkan bahwa sebagian besar sel kosong pada panel bukanlah data hilang sejati, melainkan tahun yang memang tidak diterbitkan sumber atau provinsi pemekaran yang belum berdiri, sementara selisih antara angka BPS dan WDI terutama disebabkan oleh perbedaan definisi (listrik PLN per rumah tangga vs seluruh sumber listrik per penduduk) serta perbedaan metode survei langsung dan estimasi model.
 
 ## Data dan lineage
 Data yang digunakan pada Case 18 berasal dari dua sumber, yaitu Badan Pusat Statistik (BPS) dan World Bank melalui indikator World Development Indicators (WDI). Data BPS mencakup indikator ketenagalistrikan dan bahan bakar, sedangkan data WDI digunakan sebagai data pembanding pada tingkat nasional.
@@ -80,7 +80,7 @@ Rekonsiliasi tingkat nasional menyandingkan seri utama BPS (menggunakan baris `I
 | `metode berbeda` | 3 | `bahan_bakar_bersih`: 3 baris (2001, 2007, 2008) | -9,57 s.d. +5,14 (-4,23; -8,26) — `2001`: +5,14; `2007`: -9,57; `2008`: -8,26 | Terjadi pada awal seri dan masa transisi cepat konversi minyak tanah ke elpiji (pada `tabel_nasional`, `Gas/Elpiji` naik dari 10,57% pada 2007 menjadi 18,68% pada 2008 dan 35,54% pada 2009, sementara `Minyak Tanah` turun dari 36,57% ke 30,89% dan 18,14%). BPS mencatat hasil survei Susenas tahunan langsung, sedangkan WDI/WHO memakai estimasi model yang dimuluskan (*smoothed*). |
 | `vintage berbeda` | 0 | — | — | Kategori disediakan dalam skema (`src/gold/rekonsiliasi.py`), namun belum dapat diuji karena hanya tersedia satu snapshot WDI (20 Oktober 2026) dan satu snapshot BPS (17 Oktober 2026). |
 | `belum terjelaskan` | 0 | — | — | Seluruh 47 baris berpasangan telah terklasifikasi ke kategori di atas. |
-| *(Tanpa kategori / tidak berpasangan)* | 13 | `listrik`: 4 baris (1991, 1992, 2005, 2025); `bahan_bakar_bersih`: 9 baris (2000, 2002–2006, 2022–2024) | Selisih kosong | Salah satu sumber tidak menerbitkan data pada periode tersebut (`var87` tidak terbit pada 1991–1992 dan 2005; WDI `EG.ELC.ACCS.ZS` belum terbit untuk 2025; `sdg7_bahan_bakar` hanya terbit 2001 dan 2007–2021). Baris tetap dipertahankan dengan selisih kosong (`K-037`). |
+| `tidak ada pasangan` | 13 | `listrik`: 4 baris (1991, 1992, 2005, 2025); `bahan_bakar_bersih`: 9 baris (2000, 2002–2006, 2022–2024) | Selisih kosong | Salah satu sumber tidak menerbitkan data pada periode tersebut (`var87` tidak terbit pada 1991–1992 dan 2005; WDI `EG.ELC.ACCS.ZS` belum terbit untuk 2025; `sdg7_bahan_bakar` hanya terbit 2001 dan 2007–2021). Baris tetap dipertahankan dengan selisih kosong (`K-037`). |
 
 Analisis revisi antar-snapshot WDI belum dapat dilakukan karena arsip rilis WDI versi sebelumnya belum tersedia pada paket data yang diperiksa. Oleh karena itu, rekonsiliasi menggunakan snapshot WDI tanggal 20 Oktober 2026 sebagai pembanding, dan pengaruh perubahan revisi antarversi (`vintage berbeda`) menjadi keterbatasan yang dicatat untuk tahap skala berikutnya.
 
@@ -98,13 +98,25 @@ Pipeline dijalankan menggunakan perintah `python pipeline.py` setelah pemeriksaa
 
 Proses reproduksi berhasil menjalankan empat tahap, yaitu ekstraksi, Silver, Gold, dan validasi. Hasilnya menghasilkan 4.830 baris Silver, 4.830 baris Gold panel, 187 baris Gold nasional, dan 60 baris tabel rekonsiliasi. Penyimpanan ke SQLite juga berhasil dilakukan dengan jumlah baris yang sesuai pada setiap tabel.
 
-Tahap validasi menghasilkan 5 dari 5 aturan lolos. Waktu eksekusi pipeline secara keseluruhan sekitar 3,5 detik berdasarkan penjumlahan waktu setiap tahap yang tercatat pada terminal.
+Tahap validasi pada `reports/validasi.md` menghasilkan **8 dari 8 aturan lolos** (rentang nilai persen 0–100, keunikan kunci Silver, konsistensi satuan, total bahan bakar per provinsi-tahun mendekati 100, pemetaan jenis bahan bakar, kelengkapan kolom wajib Gold, keunikan kunci Gold, serta penanda outlier dan patahan). Waktu eksekusi `python pipeline.py` dari awal berkisar 3,5–5 detik di laptop lokal.
 
-Penyimpanan analitik menggunakan pandas dan Parquet, sedangkan SQLite digunakan untuk penyimpanan relasional. Perbandingan kinerja dengan DuckDB dan Dask belum dilakukan secara langsung, sehingga belum dapat disimpulkan metode mana yang lebih cepat untuk kasus ini.
+### Perintah reproduksi
+```bash
+git clone https://github.com/dhalzz/Tugas-Besar-Data-Wrangling-Kelompok-18.git && cd Tugas-Besar-Data-Wrangling-Kelompok-18
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 18
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
+```
 
-Keterbatasan yang masih ada adalah belum tersedianya arsip WDI versi sebelumnya untuk analisis revisi antar-snapshot.
+Penyimpanan analitik menggunakan pandas dan Parquet, sedangkan SQLite digunakan untuk penyimpanan relasional. Perbandingan kinerja dengan DuckDB dan Dask serta analisis revisi arsip WDI 142 rilis (Tahap 7) belum dikerjakan, sehingga keduanya dicatat sebagai keterbatasan yang tersisa.
+
 ## Pembagian kerja
 | Anggota | NIM | Komponen | Tugas sampingan | Bagian laporan yang ditulis |
 |---|---|---|---|---|
-| Afdhal Rahmad Setiawan | 124450126 | Implementasi penyimpanan SQLite, DDL Silver dan Gold, loader SQL, serta tabel rekonsiliasi | Pengujian pipeline, pemeriksaan jumlah baris SQL dan Parquet, serta pemeriksaan hasil rekonsiliasi | Data dan Lineage, Integrasi dan Rekonsiliasi, Validasi dan Reproduksibilitas |
-| Faizatun Najmi | 124450126 | Transformasi data Silver menjadi panel Gold provinsi × tahun × indikator, termasuk agregasi bahan bakar dan lineage | Pengujian pipeline, pemeriksaan keunikan kunci panel, pemeriksaan missing data, dan verifikasi hasil Gold | Transformasi dan Panel Gold, Masalah Data dan Penanganannya, Validasi Hasil Gold |
+| Afdhal Rahmad Setiawan | 124450008 | Integrasi, penyimpanan, dan skala (SQLite DDL Silver & Gold, loader SQL, tabel rekonsiliasi) | Koordinator, pengujian pipeline, pemeriksaan jumlah baris SQL dan Parquet | Ringkasan, Data dan Lineage (SQLite), Integrasi dan Rekonsiliasi, Validasi dan Reproduksibilitas |
+| Faizatun Najmi | 124450126 | Transformasi dan panel (panel Gold provinsi × tahun × indikator, agregasi bahan bakar, lineage) | Pengujian pipeline, pemeriksaan keunikan kunci panel, verifikasi hasil Gold | Transformasi dan Panel Gold, Validasi Hasil Gold |
+| Juwita Sari | 124450066 | Profil dan pembersihan (profil anomali, grid wilayah × periode, log keputusan) | Penjaga data / Integrator | Masalah Data dan Penanganannya |
+| Jaya Saputra | 124450094 | Validasi dan dokumentasi (aturan validasi otomatis, data dictionary) | *(Isi tugas sampingan)* | Validasi dan Reproduksibilitas |
+| Aisyah Khairun Nisa | 124450096 | Ekstraksi dan lineage (pembaca format mentah BPS & WDI, Gold nasional) | *(Isi tugas sampingan)* | Data dan Lineage, Integrasi dan Rekonsiliasi (Gold nasional) |
