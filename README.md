@@ -1,4 +1,4 @@
-# Capstone Data Wrangling — starter tim
+# Capstone Data Wrangling — Kelompok 18 (Kasus 18: Akses listrik dan bahan bakar bersih)
 
 Template repositori tim untuk **Capstone Data Wrangling: Indikator SDG Indonesia dari Banyak Sumber**
 (Program Studi Sains Data ITERA, Data Science Workbench). Satu tim = satu repositori yang dibuat
@@ -11,12 +11,15 @@ World Bank (WDI), WHO GHO, dan ILOSTAT, persis seperti diunduh dari sumbernya pa
 tabel Silver (rapi, ber-provenans) dan Gold (panel siap analisis), lalu memvalidasi dan
 mendokumentasikannya.
 
-## Mulai
+## Cara menjalankan ulang
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/dhalzz/Tugas-Besar-Data-Wrangling-Kelompok-18.git && cd Tugas-Besar-Data-Wrangling-Kelompok-18
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python unduh_data.py --kasus <N>        # N = nomor di kartu Kasus tim
+python unduh_data.py --kasus 18
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
 ```
 
 `unduh_data.py` mengisi `data/raw/` dan memeriksa sha256 setiap berkas terhadap
