@@ -7,6 +7,10 @@ data/LISENSI.md
 *.sqlite
 *.db
 __pycache__/
+*.py[cod]
 .ipynb_checkpoints/
 .venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 backup-hasil-pipeline/
