@@ -66,3 +66,15 @@ Urutan rekaman yang direkomendasikan:
 ## Pernyataan hasil
 
 Reproduksi dari klon bersih berhasil. Artefak Silver, panel Gold, Gold nasional, rekonsiliasi, dan SQLite berhasil dibentuk ulang; seluruh aturan validasi dan skema Silver lulus pada hasil reproducible tersebut.
+
+## Uji ulang setelah perapian repo — Sprint 3
+
+- Tanggal uji: 2026-12-06 (Windows).
+- Klon baru: `C:\Users\jayat\AppData\Local\Temp\capstone-dw-sprint3-f7f9da601caf44dd89562867629d1f3b\Tugas-Besar-Data-Wrangling-Kelompok-18`.
+- Commit yang diuji: `2f5853efd109f3b98b2d22495bd428b853fd0370` pada branch PR Sprint 3. Tree kode dan berkasnya identik dengan `main` setelah merge `8770c00797dc2034a0bca1aacb5524c2b2efe03e`.
+- Lingkungan: Python 3.14.5, pandas 3.1.2, pyarrow 26.0.1.
+- Instalasi dependensi dan `python unduh_data.py --kasus 18` berhasil; 9 berkas cocok dengan manifest.
+- Waktu `python pipeline.py`: **89,73 detik**, di bawah batas 15 menit.
+- Hasil: Silver 4.830 baris, panel Gold 2.682 baris, Gold nasional 187 baris, rekonsiliasi 60 baris, validasi **11/11 lulus**.
+- `python -m src.common.skema data/silver/silver.parquet`: **LOLOS** (4.830 baris, 2 seri, 39 wilayah).
+- Pipeline meregenerasi empat artefak Parquet terlacak sehingga berubah secara biner. Perbandingan isi tabel hasil klon dengan artefak repo menunjukkan nilai dan urutan baris sama pada keempat file; perbedaan binernya tidak mengubah hasil analisis.
