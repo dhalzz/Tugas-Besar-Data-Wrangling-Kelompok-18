@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import json
+
 import pandas as pd
 import pandera.pandas as pa
 from pandera import Check
@@ -132,10 +132,10 @@ def periksa_silver(silver: pd.DataFrame, hasil: list[dict]) -> None:
                 nullable=True,
                 checks=Check.in_range(BATAS_PERSEN_MIN, BATAS_PERSEN_MAKS),
             )
-    },
-    strict=False,
-    coerce=True,
-)
+        },
+        strict=False,
+        coerce=True,
+    )
 
     try:
         skema_persen.validate(data_persen, lazy=True)
